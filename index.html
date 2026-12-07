@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>중개톡 아파트 단지 입점 현황</title>
+<meta name="description" content="중개톡 유료 회원 아파트 단지 입점 현황 — 단지별 정원, 입점 인원, 남은 자리와 입점 중개사 안내">
+<meta property="og:title" content="중개톡 아파트 단지 입점 현황">
+<meta property="og:description" content="단지별 정원과 남은 자리, 입점 중개사를 한눈에 확인하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F213E; --navy2:#1B3557; --navy3:#2B4770;
+  --gold:#B08D3F; --gold2:#D9C48B; --goldbg:#FBF7EC;
+  --ink:#131C2B; --muted:#6C7686; --line:#E3E7EE; --line2:#CFD6E1;
+  --bg:#F5F6F8; --white:#fff; --danger:#A8322B; --dangerbg:#FCEFED; --ok:#1F6B4A; --okbg:#EDF6F1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  letter-spacing:-0.01em;
+}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
+.serif{font-family:'Noto Serif KR','Nanum Myeongjo',serif}
+
+/* hero */
+.hero{background:var(--navy);border-top:4px solid var(--gold);padding:34px 0 76px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:320px;height:320px;border:1px solid rgba(217,196,139,.18);border-radius:50%}
+.hero:before{content:"";position:absolute;right:10px;top:60px;width:180px;height:180px;border:1px solid rgba(217,196,139,.12);border-radius:50%}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:22px}
+.brand i{display:inline-block;width:9px;height:9px;background:var(--gold2);transform:rotate(45deg)}
+.eyebrow{color:var(--gold2);font-size:10.5px;letter-spacing:.22em;margin:0 0 10px;font-weight:500}
+.hero h1{font-family:'Noto Serif KR',serif;font-weight:700;color:#fff;font-size:34px;line-height:1.3;margin:0 0 12px;letter-spacing:-.02em}
+.hero .lede{margin:0;color:#B9C4D4;font-size:13.5px}
+.hero .lede b{color:#fff;font-weight:500}
+
+/* stats */
+main{position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-48px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--line);padding:18px 18px 16px;border-radius:6px;box-shadow:0 1px 2px rgba(15,33,62,.04)}
+.stat .k{font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:500}
+.stat .v{font-family:'Noto Serif KR',serif;font-size:32px;line-height:1;color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
+.stat .v span{font-size:13px;font-family:'Noto Sans KR',sans-serif;color:var(--muted);font-weight:400;margin-left:4px}
+.stat.accent{border-color:#E6D7AE;background:var(--goldbg)}
+.stat.accent .v{color:#8A6B22}
+.stat.plain{border-color:#E7D6D3;background:var(--dangerbg)}
+.stat.plain .v{color:var(--danger)}
+
+/* card */
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px;margin-bottom:16px}
+.card h2{font-family:'Noto Serif KR',serif;font-size:17px;margin:0 0 16px;color:var(--navy);font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.card h2:before{content:"";width:3px;height:15px;background:var(--gold);display:inline-block}
+
+/* standards */
+.std{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.std .it{padding:16px 14px;border-right:1px solid var(--line)}
+.std .it:last-child{border-right:0}
+.std .r{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.std .c{font-family:'Noto Serif KR',serif;font-size:24px;color:var(--navy);font-weight:700;line-height:1}
+.std .c em{font-style:normal;font-size:13px;font-family:'Noto Sans KR',sans-serif;color:var(--gold);font-weight:700;margin-left:3px}
+.std .n{font-size:11.5px;color:#9AA3B1;margin-top:7px}
+.note{margin:16px 0 0;font-size:12.5px;color:#4E5867;line-height:1.75;background:#FAFBFC;border-left:3px solid var(--gold2);padding:11px 14px;border-radius:0 4px 4px 0}
+.note + .note{margin-top:8px}
+
+/* filters */
+.filters{padding:20px 22px 16px}
+.search{position:relative}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#919BAA;fill:none;stroke-width:2}
+.search input{width:100%;height:50px;border:1px solid var(--line2);border-radius:5px;padding:0 16px 0 45px;font-size:15px;font-family:inherit;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#A3ACB9}
+.search input:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(27,53,87,.08)}
+.frow{margin-top:16px}
+.frow:first-of-type{margin-top:18px}
+.flabel{font-size:11px;color:#98A1AF;letter-spacing:.12em;font-weight:700;margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line2);background:#fff;color:#3B4554;font-size:13px;font-family:inherit;padding:7px 13px;border-radius:5px;cursor:pointer;line-height:1;transition:.12s}
+.chip:hover{border-color:#9AA7BA;color:var(--navy)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+.chip .num{font-size:11px;opacity:.62;margin-left:4px}
+.selrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.selbox{flex:1;min-width:150px}
+select{width:100%;height:42px;border:1px solid var(--line2);border-radius:5px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5L6 6.5L11 1.5' stroke='%236C7686' stroke-width='1.6' fill='none'/></svg>") no-repeat right 13px center;padding:0 34px 0 12px;font-size:13.5px;font-family:inherit;color:var(--ink);appearance:none;cursor:pointer;outline:none}
+select:focus{border-color:var(--navy2)}
+.resultbar{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.resultbar b{color:var(--navy);font-weight:700}
+.reset{border:0;background:none;font-family:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.reset:hover{color:var(--navy)}
+
+/* table */
+.tblwrap{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{background:#FAFBFC;color:#7A8494;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-align:left;padding:13px 14px;border-bottom:1px solid var(--line2);white-space:nowrap}
+thead th.r{text-align:right}
+tbody td{padding:15px 14px;border-bottom:1px solid #EEF1F5;font-size:14px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#FAFBFC}
+td.name{font-weight:700;color:var(--navy);font-size:14.5px;letter-spacing:-.02em}
+td.name .sub{display:block;font-weight:400;font-size:11.5px;color:#9AA3B1;margin-top:3px;letter-spacing:0}
+td.r{text-align:right}
+td .num{font-variant-numeric:tabular-nums;color:#3B4554}
+td .dim{color:#98A1AF;font-size:12px}
+.ofic{font-size:13px;line-height:1.6}
+.ofic .o{color:#26313F}
+.ofic .rep{color:#8B94A2;font-size:12px}
+.ofic .sep{color:#C9D0DC;margin:0 6px}
+.badge{display:inline-block;padding:4px 9px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}
+.badge.ok{background:var(--goldbg);color:#8A6B22;border:1px solid #E8D9AE}
+.badge.full{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+.badge.dim{background:#F2F4F7;color:#8B94A2;border:1px solid #E3E7EE}
+
+/* mobile cards */
+.cards{display:none;list-style:none;padding:0;margin:0}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:6px;padding:15px 16px;margin-bottom:10px}
+.mcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mcard .nm{font-weight:700;color:var(--navy);font-size:15.5px;line-height:1.35;letter-spacing:-.02em}
+.mcard .loc{font-size:12px;color:#8B94A2;margin-top:4px}
+.mcard .meter{display:flex;gap:0;margin-top:12px;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.mcard .meter div{flex:1;padding:8px 10px;border-right:1px solid var(--line);text-align:center}
+.mcard .meter div:last-child{border-right:0}
+.mcard .meter .k{font-size:10.5px;color:#98A1AF;letter-spacing:.03em}
+.mcard .meter .v{font-size:15px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:2px}
+.mcard .meter .v.gold{color:#8A6B22}
+.mcard .meter .v.red{color:var(--danger)}
+.mcard .offices{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px}
+.mcard .ofi{background:#F7F8FA;border:1px solid #EAEDF2;border-radius:4px;padding:5px 9px;font-size:12.5px;color:#26313F}
+.mcard .ofi b{font-weight:700;color:var(--navy)}
+.mcard .ofi span{color:#8B94A2;font-size:11.5px;margin-left:4px}
+.empty{background:#fff;border:1px dashed var(--line2);border-radius:6px;padding:56px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty b{display:block;color:var(--navy);font-family:'Noto Serif KR',serif;font-size:17px;margin-bottom:8px}
+
+footer{margin-top:34px;padding:26px 0 40px;border-top:1px solid var(--line);color:#98A1AF;font-size:12px;line-height:1.8}
+footer .ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer b{color:#6C7686;font-weight:500}
+
+@media (max-width:900px){
+  .hero{padding:26px 0 64px}
+  .hero h1{font-size:24px}
+  .hero .lede{font-size:12.5px}
+  .brand{margin-bottom:16px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:9px;margin-top:-44px}
+  .stat{padding:14px}
+  .stat .v{font-size:26px}
+  .stat .k{font-size:11.5px}
+  .card{padding:17px 16px;margin-bottom:12px}
+  .card h2{font-size:15.5px;margin-bottom:13px}
+  .std{grid-template-columns:repeat(6,1fr)}
+  .std .it{grid-column:span 3;border-bottom:1px solid var(--line);padding:13px 10px}
+  .std .it:nth-child(2n){border-right:0}
+  .std .it:nth-child(3),.std .it:nth-child(4){border-bottom:1px solid var(--line)}
+  .std .it:nth-child(5){grid-column:span 6;border-right:0;border-bottom:0;border-top:1px solid var(--line)}
+  .std .c{font-size:21px}
+  .tblwrap{display:none}
+  .cards{display:block}
+  .filters{padding:16px 15px 14px}
+  .search input{height:46px;font-size:15px}
+  .chip{padding:7px 11px;font-size:12.5px}
+  .selrow{gap:8px}
+  .selbox{min-width:0}
+  footer{padding:22px 0 34px}
+}
+@media (max-width:400px){
+  .wrap{padding:0 15px}
+  .hero h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><i></i>중개톡</div>
+    <p class="eyebrow">APARTMENT MEMBER STATUS</p>
+    <h1>아파트 단지 입점 현황</h1>
+    <p class="lede">중개톡 <b>유료 회원</b> 기준 · 2026년 12월 8일 현재 · 총 <b>58</b>개 단지</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="stats">
+    <div class="stat"><p class="k">등록 단지</p><div class="v">58<span>곳</span></div></div>
+    <div class="stat"><p class="k">입점 유료 중개사</p><div class="v">59<span>명</span></div></div>
+    <div class="stat plain"><p class="k">마감 단지</p><div class="v">17<span>곳</span></div></div>
+    <div class="stat accent"><p class="k">입점 가능(잔여)</p><div class="v">41<span>곳</span></div></div>
+  </section>
+
+  <section class="card">
+    <h2>아파트 단지별 입점 정원 기준</h2>
+    <div class="std">
+      <div class="it"><div class="r">500세대 미만</div><div class="c">1<em>곳</em></div><div class="n">해당 16개 단지</div></div>
+      <div class="it"><div class="r">500 ~ 2,000세대</div><div class="c">2<em>곳</em></div><div class="n">해당 36개 단지</div></div>
+      <div class="it"><div class="r">2,000 ~ 4,000세대</div><div class="c">3<em>곳</em></div><div class="n">해당 5개 단지</div></div>
+      <div class="it"><div class="r">4,000 ~ 6,000세대</div><div class="c">4<em>곳</em></div><div class="n">해당 1개 단지</div></div>
+      <div class="it"><div class="r">6,000세대 이상</div><div class="c">협의</div><div class="n">단지별 별도 협의</div></div>
+    </div>
+    <p class="note">※ 본 정원 기준은 아파트 단지 소속 중개사님께만 적용되며, 아파트 단지가 아닌 일반 상가·빌딩·오피스텔 등 중개사님께는 인원 제한 기준이 없습니다.</p>
+    <p class="note">※ 본 현황판은 희망 단지가 아니라 <b>실제 중개사무소 소재지가 위치한 아파트 단지 기준</b>으로 적용됩니다.</p>
+    <p class="note">※ 정원과 입점 인원은 <b>중개톡 유료 회원 기준</b>으로 집계했습니다. 무료·만료 회원은 표시하지 않습니다.</p>
+  </section>
+
+  <section class="card filters">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></line></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="단지명 · 지역 · 사무소명 · 대표자명으로 검색">
+    </div>
+
+    <div class="frow">
+      <div class="flabel">지역</div>
+      <div class="chips" id="sidoChips"></div>
+    </div>
+
+    <div class="frow selrow">
+      <div class="selbox">
+        <div class="flabel">시·군·구</div>
+        <select id="gugun"><option value="">전체</option></select>
+      </div>
+      <div class="selbox">
+        <div class="flabel">입점 상태</div>
+        <select id="status">
+          <option value="all">전체</option>
+          <option value="full">마감(만석)</option>
+          <option value="open">잔여 있음</option>
+        </select>
+      </div>
+      <div class="selbox">
+        <div class="flabel">정렬</div>
+        <select id="sort">
+          <option value="remain">마감 임박순(잔여 적은 순)</option>
+          <option value="house">세대수 많은 순</option>
+          <option value="paid">현재 입점 많은 순</option>
+          <option value="name">단지명 가나다순</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="resultbar">
+      <span id="count">전체 <b>58</b>개 단지</span>
+      <button class="reset" id="reset">조건 초기화</button>
+    </div>
+  </section>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:23%">단지명</th>
+          <th style="width:14%">지역</th>
+          <th class="r" style="width:9%">세대수</th>
+          <th class="r" style="width:7%">정원</th>
+          <th class="r" style="width:7%">입점</th>
+          <th class="r" style="width:11%">남은 자리</th>
+          <th style="width:29%">입점 중개사 (사무소 · 대표)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <ul class="cards" id="cards"></ul>
+  <div class="empty" id="empty" style="display:none"><b>조건에 맞는 단지가 없습니다</b>검색어나 필터를 바꿔 보세요.</div>
+
+  <footer>
+    <div class="ft">
+      <div><b>중개톡</b> · 아파트 단지 입점 현황 (유료 회원 기준)</div>
+      <div>기준일 2026. 12. 08 · 단지 정원은 세대수 구간별 기준 적용</div>
+    </div>
+  </footer>
+</main>
+
+<script>
+const DATA = [{"n":"e편한세상 금빛그랑메종(6개 단지 전체)","s":"경기","g":"성남시 중원구","h":5320,"c":4,"p":1,"o":[{"o":"디딤돌공인중개사사무소","r":"이서영"}]},{"n":"동래래미안아이파크","s":"부산","g":"동래구","h":3853,"c":3,"p":1,"o":[{"o":"365이복음공인중개사사무소","r":"이복음"}]},{"n":"래미안 라그란데","s":"서울","g":"동대문구","h":3069,"c":3,"p":1,"o":[{"o":"이문동단지내차부동산","r":"차연우"}]},{"n":"e편한세상 인덕원 더퍼스트","s":"경기","g":"의왕시","h":2422,"c":3,"p":1,"o":[{"o":"이편한세상인덕원더퍼스트공인중개사사무소","r":"류영혜"}]},{"n":"유니버시아드 힐스테이트 3단지","s":"광주·전남","g":"서구","h":2185,"c":3,"p":1,"o":[{"o":"황금힐공인중개사사무소","r":"정다연"}]},{"n":"광명아크포레 자이위브","s":"경기","g":"광명시","h":2104,"c":3,"p":1,"o":[{"o":"믿음부동산공인중개사사무소","r":"고나영"}]},{"n":"해오름마을 14단지 푸르지오 파르세나","s":"경기","g":"파주시","h":1745,"c":2,"p":1,"o":[{"o":"다율최고공인중개사사무소","r":"유정운"}]},{"n":"화서역 블루밍푸른숲","s":"경기","g":"수원시 팔달구","h":1744,"c":2,"p":1,"o":[{"o":"블루밍 탑 이수진","r":"이수진"}]},{"n":"루원시티 프라디움","s":"인천","g":"부평구","h":1598,"c":2,"p":1,"o":[{"o":"향기부동산","r":"문전단"}]},{"n":"해운대 메가센텀 한화꿈에그린","s":"부산","g":"해운대구","h":1564,"c":2,"p":1,"o":[{"o":"꿈에그린좋은집부동산","r":"전지현"}]},{"n":"은아(창원 신월동)","s":"경남","g":"창원시 성산구","h":1550,"c":2,"p":2,"o":[{"o":"신월강남부동산","r":"권민혜"},{"o":"명작공인중개사사무소","r":"안상희"}]},{"n":"오송역 대광 로제비앙","s":"충북","g":"청주시 흥덕구","h":1516,"c":2,"p":1,"o":[{"o":"아임공인중개사사무소","r":"최현숙"}]},{"n":"광명역 유플래닛 데시앙","s":"경기","g":"광명시","h":1500,"c":2,"p":1,"o":[{"o":"광명역오렌지광장부동산","r":"서 은"}]},{"n":"DMC 센트럴자이","s":"서울","g":"은평구","h":1388,"c":2,"p":1,"o":[{"o":"자이부자","r":"김경숙"}]},{"n":"한가람(대전 탄방동)","s":"대전","g":"서구","h":1380,"c":2,"p":1,"o":[{"o":"신신부동산 이경애","r":"이경애"}]},{"n":"래미안 포레스티지 3단지","s":"부산","g":"동래구","h":1263,"c":2,"p":1,"o":[{"o":"래미안숲부동산 중개사무소","r":"정지향"}]},{"n":"용인역북 우미린 센트럴파크","s":"경기","g":"용인시 처인구","h":1260,"c":2,"p":1,"o":[{"o":"함박공인중개사사무소","r":"이승연"}]},{"n":"롯데캐슬 캠퍼스타운","s":"인천","g":"연수구","h":1230,"c":2,"p":1,"o":[{"o":"광장부동산 이은숙","r":"이은숙"}]},{"n":"호반써밋 브룩사이드","s":"충북","g":"청주시 상당구","h":1215,"c":2,"p":1,"o":[{"o":"로앤홈즈 공인중개사사무소","r":"박재호"}]},{"n":"힐스테이트 송도 더스카이","s":"인천","g":"연수구","h":1205,"c":2,"p":1,"o":[{"o":"송도스카이미성부동산공인중개사사무소","r":"박리라"}]},{"n":"밤꽃마을 뜨란채","s":"경기","g":"수원시 장안구","h":1078,"c":2,"p":1,"o":[{"o":"뜨란채공인중개사사무소 이현주","r":"이현주"}]},{"n":"힐스테이트 센트럴 위례","s":"경기","g":"하남시","h":1078,"c":2,"p":1,"o":[{"o":"힐스테이트본중개사공인중개사사무소","r":"김선미"}]},{"n":"푸른마을 한신·삼부","s":"인천","g":"부평구","h":1020,"c":2,"p":1,"o":[{"o":"부동산뱅크푸른공인중개사사무소","r":"홍정원"}]},{"n":"두산위브 트레지움 2단지","s":"경기","g":"부천시 원미구","h":1013,"c":2,"p":1,"o":[{"o":"두산위브부동산 남윤식","r":"남윤식"}]},{"n":"센트럴파크 푸르지오","s":"경기","g":"부천시 원미구","h":999,"c":2,"p":1,"o":[{"o":"THE센트럴탑부동산","r":"고미경"}]},{"n":"시티오씨엘 3단지","s":"인천","g":"미추홀구","h":977,"c":2,"p":1,"o":[{"o":"김미미시티오씨엘공인중개사사무소","r":"김미미"}]},{"n":"교대역 푸르지오 트레힐즈","s":"대구","g":"남구","h":924,"c":2,"p":1,"o":[{"o":"푸르지오e편한드림공인중개사사무소","r":"이나미"}]},{"n":"시흥배곧 이지더원 2차 에듀그린","s":"경기","g":"시흥시","h":900,"c":2,"p":1,"o":[{"o":"한울공인중개사사무소","r":"최현수"}]},{"n":"현대(신대방동)","s":"서울","g":"동작구","h":880,"c":2,"p":1,"o":[{"o":"바른단지내공인중개사사무소","r":"이명옥"}]},{"n":"평촌 두산위브 리버뷰","s":"경기","g":"안양시 동안구","h":855,"c":2,"p":1,"o":[{"o":"두산위브부동산","r":"이은재"}]},{"n":"산성역자이푸르지오 3단지","s":"경기","g":"성남시 수정구","h":840,"c":2,"p":1,"o":[{"o":"산성역자이푸르지오별빛공인중개사사무소","r":"이원균"}]},{"n":"삼성래미안진흥","s":"경기","g":"의정부시","h":832,"c":2,"p":1,"o":[{"o":"래미안부동산","r":"안효덕"}]},{"n":"물금 우미린","s":"경남","g":"양산시","h":720,"c":2,"p":1,"o":[{"o":"늘푸른부동산공인중개사사무소","r":"이미정"}]},{"n":"뉴서울(선학동)","s":"인천","g":"연수구","h":720,"c":2,"p":1,"o":[{"o":"행복공인중개사사무소","r":"이원행"}]},{"n":"고덕국제신도시 파라곤 에듀포레","s":"경기","g":"평택시","h":654,"c":2,"p":1,"o":[{"o":"고덕파라곤랜드공인중개사사무소","r":"배석열"}]},{"n":"힐스테이트 김해","s":"경남","g":"김해시","h":630,"c":2,"p":1,"o":[{"o":"힐스테이트김해부동산공인중개사사무소","r":"문지연"}]},{"n":"강선마을 2단지(경남)","s":"경기","g":"고양시 일산서구","h":620,"c":2,"p":1,"o":[{"o":"경남공인중개사","r":"윤희병"}]},{"n":"돈암현대","s":"서울","g":"성북구","h":619,"c":2,"p":1,"o":[{"o":"편안한집공인중개사사무소","r":"김기주"}]},{"n":"대연 양우내안애 퍼스트","s":"부산","g":"남구","h":560,"c":2,"p":1,"o":[{"o":"복신화부동산공인중개사사무소","r":"정신화"}]},{"n":"일광 한신더휴 센트럴포레 1단지","s":"부산","g":"기장군","h":550,"c":2,"p":1,"o":[{"o":"한신하나로공인중개사무소","r":"김도연"}]},{"n":"힐스테이트 도안 2차","s":"대전","g":"유성구","h":516,"c":2,"p":1,"o":[{"o":"도안골든타워부동산","r":"이은지"}]},{"n":"꿈의숲 코오롱하늘채","s":"서울","g":"성북구","h":513,"c":2,"p":1,"o":[{"o":"좋은집 부동산","r":"최윤서"}]},{"n":"무궁화금호","s":"경기","g":"안양시 동안구","h":438,"c":1,"p":1,"o":[{"o":"평촌좋은집공인중개사사무소","r":"노연진"}]},{"n":"인천 부평 우미린 더센트럴","s":"인천","g":"부평구","h":438,"c":1,"p":1,"o":[{"o":"삼성우미린 공인중개사","r":"박정아"}]},{"n":"아산 금강펜테리움 센트럴파크","s":"충남","g":"아산시","h":438,"c":1,"p":1,"o":[{"o":"금강대박부동산공인중개사사무소","r":"김영아"}]},{"n":"포레나부산덕천 3차","s":"부산","g":"북구","h":429,"c":1,"p":1,"o":[{"o":"꿈에그린포레나부동산 신경아","r":"신경아"}]},{"n":"새동래 1차","s":"부산","g":"동래구","h":424,"c":1,"p":1,"o":[{"o":"열린공인중개사사무소","r":"정문량"}]},{"n":"앞산청구제네스","s":"대구","g":"달서구","h":414,"c":1,"p":1,"o":[{"o":"터사랑공인중개사사무소","r":"이재화"}]},{"n":"원효선경","s":"경기","g":"의왕시","h":406,"c":1,"p":1,"o":[{"o":"선경공인중개사사무소","r":"서광석"}]},{"n":"센텀비스타 동원 2차","s":"부산","g":"수영구","h":405,"c":1,"p":1,"o":[{"o":"센텀스타부동산 공인중개사사무소","r":"황인선"}]},{"n":"여수 경도비전 지에이그린웰","s":"광주·전남","g":"여수시","h":391,"c":1,"p":1,"o":[{"o":"비전공인중개사사무소","r":"김혜숙"}]},{"n":"논현 유호엔시티 1단지","s":"인천","g":"남동구","h":383,"c":1,"p":1,"o":[{"o":"유호스마일공인중개사사무소","r":"김혜금"}]},{"n":"문화마을 금호어울림 1단지","s":"대전","g":"중구","h":330,"c":1,"p":1,"o":[{"o":"부동산 숲 공인중개사","r":"이남연"}]},{"n":"현대 힐스테이트 5차","s":"충남","g":"공주시","h":306,"c":1,"p":1,"o":[{"o":"시원부동산 공인중개사사무소","r":"이재화"}]},{"n":"수원화서역 동문굿모닝힐","s":"경기","g":"수원시 팔달구","h":293,"c":1,"p":1,"o":[{"o":"화서역 동문단지내공인중개사사무소","r":"신혜영"}]},{"n":"하우스디 동백 카바나","s":"경기","g":"용인시 기흥구","h":284,"c":1,"p":1,"o":[{"o":"신동백하우스디공인중개사사무소","r":"하정임"}]},{"n":"죽전역 해링턴 플레이스 더 원","s":"대구","g":"달서구","h":200,"c":1,"p":1,"o":[{"o":"죽전역해링턴공인중개사","r":"박미숙"}]},{"n":"수원 인계 푸르지오","s":"경기","g":"수원시 팔달구","h":190,"c":1,"p":1,"o":[{"o":"신나라부동산공인중개사사무소","r":"김경열"}]}];
+const SIDO = ["서울", "경기", "인천", "부산", "대구", "대전", "광주·전남", "충북", "충남", "경남"];
+const $ = (s) => document.querySelector(s);
+const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, '');
+const fmt = (n) => n.toLocaleString('ko-KR');
+
+const state = { q:'', sido:'전체', gugun:'', status:'all', sort:'remain' };
+
+/* 시·도 칩 */
+const sidoChips = $('#sidoChips');
+function buildSido(){
+  const counts = {};
+  DATA.forEach(d => counts[d.s] = (counts[d.s]||0)+1);
+  const list = ['전체', ...SIDO];
+  sidoChips.innerHTML = list.map(s => {
+    const n = s === '전체' ? DATA.length : (counts[s]||0);
+    return `<button class="chip${state.sido===s?' on':''}" data-sido="${s}">${s}<span class="num">${n}</span></button>`;
+  }).join('');
+}
+sidoChips.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  state.sido = b.dataset.sido; state.gugun = '';
+  buildSido(); buildGugun(); render();
+});
+
+/* 시·군·구 */
+function buildGugun(){
+  const list = [...new Set(DATA.filter(d => state.sido==='전체' || d.s===state.sido).map(d => d.g))].sort((a,b)=>a.localeCompare(b,'ko'));
+  $('#gugun').innerHTML = `<option value="">전체</option>` + list.map(g => `<option value="${g}">${g}</option>`).join('');
+  $('#gugun').value = state.gugun;
+}
+$('#gugun').addEventListener('change', e => { state.gugun = e.target.value; render(); });
+$('#status').addEventListener('change', e => { state.status = e.target.value; render(); });
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+$('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('#reset').addEventListener('click', () => {
+  state.q=''; state.sido='전체'; state.gugun=''; state.status='all'; state.sort='remain';
+  $('#q').value=''; $('#status').value='all'; $('#sort').value='remain';
+  buildSido(); buildGugun(); render();
+});
+
+function remain(d){ return d.c === null ? 99 : d.c - d.p; }
+
+function pick(){
+  const q = norm(state.q);
+  let list = DATA.filter(d => {
+    if(state.sido !== '전체' && d.s !== state.sido) return false;
+    if(state.gugun && d.g !== state.gugun) return false;
+    if(state.status === 'full' && !(d.c !== null && d.p >= d.c)) return false;
+    if(state.status === 'open' && (d.c !== null && d.p >= d.c)) return false;
+    if(q){
+      const hay = norm([d.n, d.s, d.g, d.s + ' ' + d.g].join(' ')) + ' ' + d.o.map(o => norm(o.o) + ' ' + norm(o.r)).join(' ');
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const s = state.sort;
+  list.sort((a,b) => {
+    if(s === 'house') return b.h - a.h;
+    if(s === 'paid') return (b.p - a.p) || (remain(a) - remain(b)) || (b.h - a.h);
+    if(s === 'name') return a.n.localeCompare(b.n,'ko');
+    return (remain(a) - remain(b)) || (b.h - a.h);
+  });
+  return list;
+}
+
+function badge(d){
+  if(d.c === null) return '<span class="badge dim">협의</span>';
+  if(d.p >= d.c) return '<span class="badge full">마감</span>';
+  return `<span class="badge ok">${remain(d)}자리</span>`;
+}
+function officer(d){
+  if(!d.o.length) return '<span class="dim">—</span>';
+  return d.o.map(o => `<span class="o">${o.o}</span><span class="sep">·</span><span class="rep">${o.r}</span>`).join('<span class="sep">/</span>');
+}
+
+function render(){
+  const list = pick();
+  $('#count').innerHTML = `전체 <b>${DATA.length}</b>개 단지 중 <b>${list.length}</b>개 표시`;
+  $('#empty').style.display = list.length ? 'none' : 'block';
+
+  $('#tbody').innerHTML = list.map(d => `
+    <tr>
+      <td class="name">${d.n}${d.p>=d.c?'':''}</td>
+      <td><span class="num">${d.s} ${d.g}</span></td>
+      <td class="r"><span class="num">${fmt(d.h)}</span></td>
+      <td class="r"><span class="num">${d.c === null ? '협의' : d.c}</span></td>
+      <td class="r"><span class="num">${d.p}</span></td>
+      <td class="r">${badge(d)}</td>
+      <td><div class="ofic">${officer(d)}</div></td>
+    </tr>`).join('');
+
+  $('#cards').innerHTML = list.map(d => `
+    <li class="mcard">
+      <div class="top">
+        <div>
+          <div class="nm">${d.n}</div>
+          <div class="loc">${d.s} ${d.g} · ${fmt(d.h)}세대</div>
+        </div>
+        ${badge(d)}
+      </div>
+      <div class="meter">
+        <div><div class="k">정원</div><div class="v">${d.c === null ? '협의' : d.c}</div></div>
+        <div><div class="k">입점</div><div class="v">${d.p}</div></div>
+        <div><div class="k">남은 자리</div><div class="v ${(d.c!==null&&d.p>=d.c)?'red':'gold'}">${d.c===null?'-':(d.p>=d.c?0:remain(d))}</div></div>
+      </div>
+      ${d.o.length ? `<div class="offices">${d.o.map(o=>`<div class="ofi"><b>${o.o}</b><span>${o.r}</span></div>`).join('')}</div>` : ''}
+    </li>`).join('');
+}
+
+buildSido(); buildGugun(); render();
+</script>
+</body>
+</html>

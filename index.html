@@ -275,7 +275,7 @@ footer b{color:#5A6678;font-weight:600}
     <p class="sub">※ <b>아파트 단지 내 중개사무소가 아예 없는 경우 및 사무소 이전 시</b>에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.</p>
   </div>
 
-  <div class="expnote"><span class="dot"></span><span>※ 표시된 만료 예정일에도 해당 회원님이 기한 내 갱신하시면 입점 자격은 계속 유지(지속)됩니다.</span></div>
+
 
   <section class="card">
     <div class="card-h"><h2>아파트 단지별 입점 정원 기준</h2></div>
@@ -343,7 +343,7 @@ footer b{color:#5A6678;font-weight:600}
         <span class="legend">
           <span class="l-full"><i></i>마감</span>
           <span class="l-open"><i></i>여유</span>
-          <span class="l-exp" id="legendExp" style="display:none"><i></i>만료 예정</span>
+          
           <button class="reset" id="reset">조건 초기화</button>
         </span>
       </div>
@@ -373,7 +373,7 @@ footer b{color:#5A6678;font-weight:600}
     </table>
   </div>
   <ul class="cards" id="cards"></ul>
-  <p class="listnote">※ 표시된 만료 예정일에도 해당 회원님이 기한 내 갱신하시면 입점 자격은 계속 유지(지속)됩니다.</p>
+
 
   <footer>
     <div class="ft">
@@ -496,10 +496,11 @@ function remainCell(d){
   return `<a class="remt" href="${KAKAO}" target="_blank" rel="noopener noreferrer" title="1:1 카톡으로 입점 문의하기">${remain(d)}<span class="arw">→</span></a>`;
 }
 function hasExp(d){ return d.o.some(o => !!o.e); }
+function expBadge(o){ return ''; }
 function fmtDate(s){ return (s||'').replace(/-/g,'.'); }
 function officer(d){
   if(!d.o.length) return '<span class="dim">—</span>';
-  return d.o.map(o => `<span class="o">${o.o}${o.w?'<span class="tag">운영자</span>':''}</span><span class="sep">·</span><span class="rep">${o.r}</span>${o.e?`<span class="exp">${fmtDate(o.e)} 만료 예정</span>`:''}`).join('<span class="sep">/</span>');
+  return d.o.map(o => `<span class="o">${o.o}${o.w?'<span class="tag">운영자</span>':''}</span><span class="sep">·</span><span class="rep">${o.r}</span>${expBadge(o)}`).join('<span class="sep">/</span>');
 }
 
 function render(){
@@ -533,12 +534,12 @@ function render(){
         <div><div class="k">입점</div><div class="v">${d.p}</div></div>
         <div><div class="k">남은 자리</div><div class="v ${isFull(d)?'bu':'em'}">${d.c===null?'-':(d.p>=d.c?0:`<a class="rem" href="${KAKAO}" target="_blank" rel="noopener noreferrer" title="1:1 카톡으로 입점 문의하기">${remain(d)}<span class="arw">→</span></a>`)}</div></div>
       </div>
-      ${d.o.length ? `<div class="offices">${d.o.map(o=>`<div class="ofi"><b>${o.o}</b>${o.w?'<span class="tag">운영자</span>':''}<span class="nm2">${o.r}</span>${o.e?`<span class="exp">${fmtDate(o.e)} 만료 예정</span>`:''}</div>`).join('')}</div>` : ''}
+      ${d.o.length ? `<div class="offices">${d.o.map(o=>`<div class="ofi"><b>${o.o}</b>${o.w?'<span class="tag">운영자</span>':''}<span class="nm2">${o.r}</span>${expBadge(o)}</div>`).join('')}</div>` : ''}
     </li>`).join('');
 }
 
 buildSido(); buildGugun(); render();
-if(DATA.some(hasExp)) $('#legendExp').style.display = '';
+
 </script>
 </body>
 </html>

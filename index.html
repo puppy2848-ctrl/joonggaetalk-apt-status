@@ -116,6 +116,7 @@ select:focus{border-color:var(--navy3)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .legend .l-full i{background:var(--burgundy)}
 .legend .l-open i{background:var(--emerald)}
+.legend .l-exp i{background:#E0B24E}
 .reset{border:0;background:none;font-family:inherit;font-size:14.5px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:6px;white-space:nowrap;letter-spacing:-0.02em}
 .reset:hover{color:var(--navy)}
 
@@ -142,6 +143,12 @@ td .dim{color:#8A93A2;font-size:14px}
 .badge.full{background:var(--burgundy);color:#fff;box-shadow:0 1px 2px rgba(126,31,46,.25)}
 .badge.ok{background:var(--emerald);color:#fff;box-shadow:0 1px 2px rgba(14,107,78,.2)}
 .badge.dim{background:#EEF2F7;color:#4C5769;border:1px solid #D9E1EC}
+.exp{display:inline-block;margin-left:7px;padding:3px 9px;border-radius:4px;background:#FEF3D7;color:#8A5400;border:1px solid #EED79C;font-size:13.5px;font-weight:700;white-space:nowrap;letter-spacing:-0.02em;vertical-align:1px;font-variant-numeric:tabular-nums}
+.exp-tag{display:inline-block;margin-top:7px;padding:4px 10px;border-radius:4px;background:#FEF3D7;color:#8A5400;border:1px solid #EED79C;font-size:13.5px;font-weight:700;letter-spacing:-0.02em}
+.expcard{margin-top:11px;font-size:13.5px;color:#8A5400;line-height:1.55;letter-spacing:-0.02em}
+.expnote{display:flex;align-items:flex-start;gap:10px;background:var(--goldbg);border:1px solid var(--goldline);border-left:4px solid var(--gold);border-radius:8px;padding:15px 18px;margin:0 0 18px;font-size:15.5px;line-height:1.65;color:#5A4310;letter-spacing:-0.02em}
+.expnote b{color:#7A5A10;font-weight:700;white-space:nowrap}
+.expnote .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:9px;flex:0 0 auto}
 
 /* ══ 모바일 카드 ══ */
 .cards{display:none;list-style:none;padding:0;margin:0}
@@ -243,6 +250,8 @@ footer b{color:#5A6678;font-weight:600}
     <p>희망 단지나 인근 주소가 아닌, <b>실제 사무소 소재지가 '아파트 단지 내' 주소인 경우에만</b> 적용됩니다. 인근 일반 상가·빌딩 등 아파트 단지 밖은 제한 기준이 없습니다.</p>
   </div>
 
+  <div class="expnote"><span class="dot"></span><span>※ 3개월 이내 만료 예정(월 결제 제외) 시 만료일이 표시되며, 기한 내 갱신 시 입점 자격은 계속 유지됩니다.</span></div>
+
   <section class="card">
     <div class="card-h"><h2>아파트 단지별 입점 정원 기준</h2></div>
     <div class="card-b">
@@ -305,6 +314,7 @@ footer b{color:#5A6678;font-weight:600}
         <span class="legend">
           <span class="l-full"><i></i>마감</span>
           <span class="l-open"><i></i>여유</span>
+          <span class="l-exp" id="legendExp" style="display:none"><i></i>만료 예정</span>
           <button class="reset" id="reset">조건 초기화</button>
         </span>
       </div>
@@ -414,9 +424,11 @@ function badge(d){
   if(d.p >= d.c) return '<span class="badge full">마감</span>';
   return `<span class="badge ok">${remain(d)}자리 여유</span>`;
 }
+function hasExp(d){ return d.o.some(o => !!o.e); }
+function fmtDate(s){ return (s||'').replace(/-/g,'.'); }
 function officer(d){
   if(!d.o.length) return '<span class="dim">—</span>';
-  return d.o.map(o => `<span class="o">${o.o}${o.w?'<span class="tag">운영자</span>':''}</span><span class="sep">·</span><span class="rep">${o.r}</span>`).join('<span class="sep">/</span>');
+  return d.o.map(o => `<span class="o">${o.o}${o.w?'<span class="tag">운영자</span>':''}</span><span class="sep">·</span><span class="rep">${o.r}</span>${o.e?`<span class="exp">${fmtDate(o.e)} 만료 예정</span>`:''}`).join('<span class="sep">/</span>');
 }
 
 function render(){
@@ -426,7 +438,7 @@ function render(){
 
   $('#tbody').innerHTML = list.map(d => `
     <tr class="${isFull(d)?'fullrow':''}">
-      <td class="name">${d.n}</td>
+      <td class="name">${d.n}${hasExp(d)?'<span class="exp">만료 예정</span>':''}</td>
       <td><span class="num">${d.s} ${d.g}</span></td>
       <td class="r"><span class="num">${fmt(d.h)}</span></td>
       <td class="r"><span class="num">${d.c === null ? '협의' : d.c}</span></td>
@@ -441,6 +453,7 @@ function render(){
         <div>
           <div class="nm">${d.n}</div>
           <div class="loc">${d.s} ${d.g} · ${fmt(d.h)}세대</div>
+          ${hasExp(d)?'<span class="exp-tag">만료 예정 있음</span>':''}
         </div>
         ${badge(d)}
       </div>
@@ -449,11 +462,13 @@ function render(){
         <div><div class="k">입점</div><div class="v">${d.p}</div></div>
         <div><div class="k">남은 자리</div><div class="v ${isFull(d)?'bu':'em'}">${d.c===null?'-':(d.p>=d.c?0:remain(d))}</div></div>
       </div>
-      ${d.o.length ? `<div class="offices">${d.o.map(o=>`<div class="ofi"><b>${o.o}</b>${o.w?'<span class="tag">운영자</span>':''}<span class="nm2">${o.r}</span></div>`).join('')}</div>` : ''}
+      ${d.o.length ? `<div class="offices">${d.o.map(o=>`<div class="ofi"><b>${o.o}</b>${o.w?'<span class="tag">운영자</span>':''}<span class="nm2">${o.r}</span>${o.e?`<span class="exp">${fmtDate(o.e)} 만료 예정</span>`:''}</div>`).join('')}</div>` : ''}
+      ${hasExp(d)?'<div class="expcard">※ 기한 내 갱신 시 입점 자격이 유지됩니다.</div>':''}
     </li>`).join('');
 }
 
 buildSido(); buildGugun(); render();
+if(DATA.some(hasExp)) $('#legendExp').style.display = '';
 </script>
 </body>
 </html>

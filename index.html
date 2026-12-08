@@ -412,29 +412,37 @@ function buildGugun(){
 $('#gugun').addEventListener('change', e => { state.gugun = e.target.value; render(); });
 $('#status').addEventListener('change', e => { state.status = e.target.value; render(); });
 $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+const filterBox = $('#filterOptions'), filterToggle = $('#ftoggle');
+let filterUserOpen = false;
+function setFilterOptions(open){
+  filterBox.classList.toggle('is-collapsed', !open);
+  filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+filterToggle.addEventListener('click', () => {
+  const open = filterBox.classList.contains('is-collapsed');
+  setFilterOptions(open);
+  // 검색 중에 사용자가 직접 연 경우에는 입력을 더 해도 접지 않는다
+  filterUserOpen = open && state.q.trim().length > 0;
+});
+
 $('#q').addEventListener('input', e => {
   const val = e.target.value;
   const had = state.q.trim().length > 0;
   const has = val.trim().length > 0;
   state.q = val;
-  if(has) setFilterOptions(false);
-  else if(had) setFilterOptions(true);
+  if(has){ if(!filterUserOpen) setFilterOptions(false); }
+  else if(had){ filterUserOpen = false; setFilterOptions(true); }
   render();
   if(has) keepFiltersInView();
 });
 $('#reset').addEventListener('click', () => {
   state.q=''; state.sido='전체'; state.gugun=''; state.status='all'; state.sort='name';
   $('#q').value=''; $('#status').value='all'; $('#sort').value='name';
+  filterUserOpen = false;
   setFilterOptions(true);
   buildSido(); buildGugun(); render();
 });
-
-const filterBox = $('#filterOptions'), filterToggle = $('#ftoggle');
-function setFilterOptions(open){
-  filterBox.classList.toggle('is-collapsed', !open);
-  filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-filterToggle.addEventListener('click', () => setFilterOptions(filterBox.classList.contains('is-collapsed')));
 
 function keepFiltersInView(){
   const sec = document.querySelector('.filters'), inp = $('#q');

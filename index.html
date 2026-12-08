@@ -100,6 +100,12 @@ main{position:relative;z-index:3}
 .search input{width:100%;height:58px;border:2px solid var(--line2);border-radius:8px;padding:0 18px 0 50px;font-size:17px;font-family:inherit;color:var(--ink);background:#fff;outline:none;letter-spacing:-0.02em;transition:border-color .15s,box-shadow .15s}
 .search input::placeholder{color:#98A1AF;font-size:16px}
 .search input:focus{border-color:var(--navy3);box-shadow:0 0 0 4px rgba(27,53,87,.09)}
+.ftoggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line2);border-radius:8px;background:#F7F9FC;font-family:inherit;font-size:15px;font-weight:600;color:#2D3747;cursor:pointer;letter-spacing:-0.02em;transition:.12s}
+.ftoggle:hover{border-color:#8A93A2;background:#F1F5FA;color:var(--navy)}
+.ftoggle .fa{font-size:12px;color:#5A6678;transition:transform .18s ease;flex:none}
+.ftoggle[aria-expanded="false"] .fa{transform:rotate(-90deg)}
+#filterOptions.is-collapsed{display:none}
+#filterOptions .frow:first-child{margin-top:18px}
 .frow{margin-top:20px}
 .flabel{font-size:15px;color:#4C5769;font-weight:700;margin-bottom:11px;letter-spacing:-0.02em}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
@@ -222,6 +228,11 @@ footer b{color:#5A6678;font-weight:600}
   .selbox{min-width:0;width:100%}
   select{height:52px;font-size:16px}
   .resultbar{font-size:14.5px;padding:14px 0 18px}
+  .ftoggle{font-size:14.5px;padding:12px 14px}
+  .empty{padding:34px 16px}
+  .empty b{font-size:17.5px}
+  .empty .sub{font-size:14.5px;line-height:1.65}
+  .kakao{margin-top:16px;font-size:15.5px;padding:13px 22px}
   footer{padding:24px 0 36px;font-size:14px}
 }
 @media (max-width:420px){
@@ -289,33 +300,37 @@ footer b{color:#5A6678;font-weight:600}
         <input id="q" type="search" autocomplete="off" placeholder="단지명 · 지역 · 사무소명 · 대표자명으로 검색">
       </div>
 
-      <div class="frow">
-        <div class="flabel">지역</div>
-        <div class="chips" id="sidoChips"></div>
-      </div>
+      <button class="ftoggle" id="ftoggle" type="button" aria-expanded="true" aria-controls="filterOptions"><span>지역 · 상태 · 정렬 필터</span><span class="fa">▾</span></button>
 
-      <div class="frow selrow">
-        <div class="selbox">
-          <div class="flabel">시·군·구</div>
-          <select id="gugun"><option value="">전체</option></select>
+      <div id="filterOptions">
+        <div class="frow">
+          <div class="flabel">지역</div>
+          <div class="chips" id="sidoChips"></div>
         </div>
-        <div class="selbox">
-          <div class="flabel">입점 상태</div>
-          <select id="status">
-            <option value="all">전체</option>
-            <option value="full">마감(만석)</option>
-            <option value="open">잔여 있음</option>
-          </select>
-        </div>
-        <div class="selbox">
-          <div class="flabel">정렬</div>
-          <select id="sort">
-            <option value="name" selected>단지명 가나다순</option>
-            <option value="region">지역순 (시·도 · 단지명)</option>
-            <option value="remain">마감 임박순(잔여 적은 순)</option>
-            <option value="house">세대수 많은 순</option>
-            <option value="paid">현재 입점 많은 순</option>
-          </select>
+
+        <div class="frow selrow">
+          <div class="selbox">
+            <div class="flabel">시·군·구</div>
+            <select id="gugun"><option value="">전체</option></select>
+          </div>
+          <div class="selbox">
+            <div class="flabel">입점 상태</div>
+            <select id="status">
+              <option value="all">전체</option>
+              <option value="full">마감(만석)</option>
+              <option value="open">잔여 있음</option>
+            </select>
+          </div>
+          <div class="selbox">
+            <div class="flabel">정렬</div>
+            <select id="sort">
+              <option value="name" selected>단지명 가나다순</option>
+              <option value="region">지역순 (시·도 · 단지명)</option>
+              <option value="remain">마감 임박순(잔여 적은 순)</option>
+              <option value="house">세대수 많은 순</option>
+              <option value="paid">현재 입점 많은 순</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -330,6 +345,12 @@ footer b{color:#5A6678;font-weight:600}
       </div>
     </div>
   </section>
+
+  <div class="empty" id="empty" style="display:none">
+    <b>현재 입점한 회원이 없는 단지입니다</b>
+    <p class="sub">아직 해당 단지(조건)에 입점한 유료 회원이 없습니다. 아파트 단지 내 중개사무소가 아예 없는 경우에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.</p>
+    <a class="kakao" href="https://pf.kakao.com/_gbXRX/chat" target="_blank" rel="noopener noreferrer">💬 카톡 1:1 입점 문의하기</a>
+  </div>
 
   <div class="tblwrap">
     <table class="list">
@@ -348,11 +369,6 @@ footer b{color:#5A6678;font-weight:600}
     </table>
   </div>
   <ul class="cards" id="cards"></ul>
-  <div class="empty" id="empty" style="display:none">
-    <b>현재 입점한 회원이 없는 단지입니다</b>
-    <p class="sub">아직 해당 단지(조건)에 입점한 유료 회원이 없습니다. 아파트 단지 내 중개사무소가 아예 없는 경우에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.</p>
-    <a class="kakao" href="https://pf.kakao.com/_gbXRX/chat" target="_blank" rel="noopener noreferrer">💬 카톡 1:1 입점 문의하기</a>
-  </div>
   <p class="listnote">※ 표시된 만료 예정일에도 해당 회원님이 기한 내 갱신하시면 입점 자격은 계속 유지(지속)됩니다.</p>
 
   <footer>
@@ -396,12 +412,38 @@ function buildGugun(){
 $('#gugun').addEventListener('change', e => { state.gugun = e.target.value; render(); });
 $('#status').addEventListener('change', e => { state.status = e.target.value; render(); });
 $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
-$('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('#q').addEventListener('input', e => {
+  const val = e.target.value;
+  const had = state.q.trim().length > 0;
+  const has = val.trim().length > 0;
+  state.q = val;
+  if(has) setFilterOptions(false);
+  else if(had) setFilterOptions(true);
+  render();
+  if(has) keepFiltersInView();
+});
 $('#reset').addEventListener('click', () => {
   state.q=''; state.sido='전체'; state.gugun=''; state.status='all'; state.sort='name';
   $('#q').value=''; $('#status').value='all'; $('#sort').value='name';
+  setFilterOptions(true);
   buildSido(); buildGugun(); render();
 });
+
+const filterBox = $('#filterOptions'), filterToggle = $('#ftoggle');
+function setFilterOptions(open){
+  filterBox.classList.toggle('is-collapsed', !open);
+  filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+filterToggle.addEventListener('click', () => setFilterOptions(filterBox.classList.contains('is-collapsed')));
+
+function keepFiltersInView(){
+  const sec = document.querySelector('.filters'), inp = $('#q');
+  if(!sec || !inp) return;
+  const sb = sec.getBoundingClientRect(), ib = inp.getBoundingClientRect();
+  if(sb.top < 0 || ib.bottom > window.innerHeight - 8){
+    window.scrollTo({top: sb.top + window.scrollY - 10, behavior:'smooth'});
+  }
+}
 
 function remain(d){ return d.c === null ? 99 : d.c - d.p; }
 function isFull(d){ return d.c !== null && d.p >= d.c; }
@@ -447,6 +489,7 @@ function render(){
   const list = pick();
   $('#count').innerHTML = `전체 <b>${DATA.length}</b>개 단지 중 <b>${list.length}</b>개 표시`;
   $('#empty').style.display = list.length ? 'none' : 'block';
+  $('.tblwrap').style.display = list.length ? '' : 'none';
 
   $('#tbody').innerHTML = list.map(d => `
     <tr class="${isFull(d)?'fullrow':''}">

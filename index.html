@@ -301,7 +301,7 @@ footer b{color:#5A6678;font-weight:600}
     <div class="card-b">
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-        <input id="q" type="search" autocomplete="off" placeholder="단지명 · 주소(동·지번·도로명) · 사무소명 · 대표자 검색">
+        <input id="q" type="search" autocomplete="off" placeholder="단지명 · 주소(시·군·구·동·지번) · 사무소명 · 대표자 검색">
       </div>
 
       <button class="ftoggle" id="ftoggle" type="button" aria-expanded="true" aria-controls="filterOptions"><span>지역 · 상태 · 정렬 필터</span><span class="fa">▾</span></button>
@@ -351,8 +351,8 @@ footer b{color:#5A6678;font-weight:600}
   </section>
 
   <div class="empty" id="empty" style="display:none">
-    <b>현재 입점한 회원이 없는 단지입니다</b>
-    <p class="sub">아직 해당 단지(조건)에 입점한 유료 회원이 없습니다. 아파트 단지 내 중개사무소가 아예 없는 경우에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.</p>
+    <b id="emptyTitle">현재 입점한 회원이 없는 단지입니다</b>
+    <p class="sub" id="emptySub">아직 해당 단지(조건)에 입점한 유료 회원이 없습니다. 아파트 단지 내 중개사무소가 아예 없는 경우에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.</p>
     <a class="kakao" href="https://pf.kakao.com/_gbXRX/chat" target="_blank" rel="noopener noreferrer">💬 카톡 1:1 입점 문의하기</a>
   </div>
 
@@ -390,7 +390,26 @@ const $ = (s) => document.querySelector(s);
 const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, '');
 const fmt = (n) => n.toLocaleString('ko-KR');
 const SIDO_RANK = {}; SIDO.forEach((s,i) => SIDO_RANK[s] = i);
-const state = { q:'', sido:'전체', gugun:'', status:'all', sort:'name' };
+// 시·도 표시 이름 — 목록에서는 '인천시 부평구'처럼 어느 시·도인지 함께 보여 준다.
+const SIDO_LABEL = {
+  '서울':'서울시','부산':'부산시','대구':'대구시','인천':'인천시','대전':'대전시','울산':'울산시','세종':'세종시',
+  '경기':'경기도','강원':'강원도','충북':'충청북도','충남':'충청남도','전북':'전라북도','전남':'전라남도',
+  '경북':'경상북도','경남':'경상남도','제주':'제주도','광주·전남':'광주·전남'
+};
+// 같은 시·도의 여러 표기(서울특별시·서울시·서울, 경기도·경기 …) — 어느 표기로 검색해도 찾히게 한다.
+const SIDO_NAMES = {
+  '서울':['서울','서울시','서울특별시'], '부산':['부산','부산시','부산광역시'],
+  '대구':['대구','대구시','대구광역시'], '인천':['인천','인천시','인천광역시'],
+  '대전':['대전','대전시','대전광역시'], '울산':['울산','울산시','울산광역시'],
+  '세종':['세종','세종시','세종특별자치시'], '경기':['경기','경기도'],
+  '강원':['강원','강원도','강원특별자치도'], '충북':['충북','충청북도'],
+  '충남':['충남','충청남도'], '전북':['전북','전라북도','전북특별자치도'],
+  '전남':['전남','전라남도'], '경북':['경북','경상북도'], '경남':['경남','경상남도'],
+  '제주':['제주','제주도','제주특별자치도'],
+  '광주·전남':['광주·전남','광주','광주시','광주광역시','전남','전라남도']
+};
+const sidoLabel = (s) => SIDO_LABEL[s] || s;
+const state = { q:'', sido:'전체', gugunKey:'', status:'all', sort:'name' };
 
 const sidoChips = $('#sidoChips');
 function buildSido(){
@@ -404,16 +423,38 @@ function buildSido(){
 }
 sidoChips.addEventListener('click', e => {
   const b = e.target.closest('.chip'); if(!b) return;
-  state.sido = b.dataset.sido; state.gugun = '';
+  state.sido = b.dataset.sido; state.gugunKey = '';
   buildSido(); buildGugun(); render();
 });
 
-function buildGugun(){
-  const list = [...new Set(DATA.filter(d => state.sido==='전체' || d.s===state.sido).map(d => d.g))].sort((a,b)=>a.localeCompare(b,'ko'));
-  $('#gugun').innerHTML = `<option value="">전체</option>` + list.map(g => `<option value="${g}">${g}</option>`).join('');
-  $('#gugun').value = state.gugun;
+// 시·도 → 시·군·구 순서로 묶어 '인천시 부평구'처럼 시·도 이름을 앞에 붙여 보여 준다.
+// 값은 '시·도|시·군·구'라서 이름이 같은 구(부산 남구 · 대구 남구)도 서로 구분된다.
+function gugunPairs(){
+  const seen = new Set(), pairs = [];
+  DATA.forEach(d => {
+    if(state.sido !== '전체' && d.s !== state.sido) return;
+    const key = d.s + '|' + d.g;
+    if(seen.has(key)) return;
+    seen.add(key); pairs.push({ s:d.s, g:d.g, key });
+  });
+  pairs.sort((a,b) => ((SIDO_RANK[a.s] ?? 99) - (SIDO_RANK[b.s] ?? 99)) || a.g.localeCompare(b.g,'ko'));
+  return pairs;
 }
-$('#gugun').addEventListener('change', e => { state.gugun = e.target.value; render(); });
+function buildGugun(){
+  const sel = $('#gugun');
+  const head = `<option value="">전체${state.sido === '전체' ? '' : ' (' + sidoLabel(state.sido) + ')'}</option>`;
+  sel.innerHTML = head + gugunPairs().map(p => `<option value="${p.key}">${sidoLabel(p.s)} ${p.g}</option>`).join('');
+  if(state.gugunKey && ![...sel.options].some(o => o.value === state.gugunKey)) state.gugunKey = '';
+  sel.value = state.gugunKey || '';
+}
+$('#gugun').addEventListener('change', e => {
+  state.gugunKey = e.target.value;
+  if(state.gugunKey){
+    const s = state.gugunKey.split('|')[0];
+    if(state.sido !== s){ state.sido = s; buildSido(); buildGugun(); }   // 시·도 칩도 함께 맞춘다
+  }
+  render();
+});
 $('#status').addEventListener('change', e => { state.status = e.target.value; render(); });
 $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
 
@@ -441,7 +482,7 @@ $('#q').addEventListener('input', e => {
   if(has) keepFiltersInView();
 });
 $('#reset').addEventListener('click', () => {
-  state.q=''; state.sido='전체'; state.gugun=''; state.status='all'; state.sort='name';
+  state.q=''; state.sido='전체'; state.gugunKey=''; state.status='all'; state.sort='name';
   $('#q').value=''; $('#status').value='all'; $('#sort').value='name';
   filterUserOpen = false;
   setFilterOptions(true);
@@ -461,11 +502,15 @@ function remain(d){ return d.c === null ? 99 : d.c - d.p; }
 function isFull(d){ return d.c !== null && d.p >= d.c; }
 
 // 검색어를 띄어쓰기 단위로 나눠 모두 들어 있는 단지만 남긴다 — 주소는 '도로명 147' / '147 도로명' 어느 순서로 쳐도 찾힌다.
+// 시·도는 '서울시'·'서울특별시'·'서울', '경기도'·'경기'처럼 어느 표기로 쳐도 찾히게, 표기 사전의 이름을 검색어에 함께 담는다.
 const qTokens = (q) => (q || '').trim().split(/\s+/).map(norm).filter(Boolean);
 function hayOf(d){
   if(d._hay === undefined){
-    d._hay = norm([d.n, d.s, d.g, d.a, d.s + ' ' + d.g].concat(d.j || []).join(' '))
-      + ' ' + d.o.map(o => norm(o.o) + ' ' + norm(o.r)).join(' ');
+    const names = SIDO_NAMES[d.s] || [d.s];
+    const parts = [d.n, d.s, d.g, d.a, d.s + ' ' + d.g, sidoLabel(d.s) + ' ' + d.g].concat(d.j || []);
+    // 붙여 쓴 지명('인천시부평구' · '인천부평구' · '서울시동대문구')도 찾히게
+    names.forEach(f => parts.push(f + d.g));
+    d._hay = norm(parts.join(' ')) + ' ' + d.o.map(o => norm(o.o) + ' ' + norm(o.r)).join(' ');
   }
   return d._hay;
 }
@@ -473,7 +518,10 @@ function pick(){
   const toks = qTokens(state.q);
   let list = DATA.filter(d => {
     if(state.sido !== '전체' && d.s !== state.sido) return false;
-    if(state.gugun && d.g !== state.gugun) return false;
+    if(state.gugunKey){
+      const [gs, gg] = state.gugunKey.split('|');
+      if(d.s !== gs || d.g !== gg) return false;
+    }
     if(state.status === 'full' && !isFull(d)) return false;
     if(state.status === 'open' && isFull(d)) return false;
     if(toks.length){
@@ -516,6 +564,11 @@ function render(){
   const list = pick();
   $('#count').innerHTML = `전체 <b>${DATA.length}</b>개 단지 중 <b>${list.length}</b>개 표시`;
   $('#empty').style.display = list.length ? 'none' : 'block';
+  const filtering = state.q.trim() || state.gugunKey || state.sido !== '전체' || state.status !== 'all';
+  $('#emptyTitle').textContent = filtering ? '조건에 맞는 단지가 없습니다' : '현재 입점한 회원이 없는 단지입니다';
+  $('#emptySub').innerHTML = filtering
+    ? '검색어나 지역 조건을 바꿔 다시 찾아보세요. 단지명 · 주소(시·군·구·동) · 사무소명 · 대표자 이름으로 찾을 수 있습니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.'
+    : '아직 해당 단지(조건)에 입점한 유료 회원이 없습니다. 아파트 단지 내 중개사무소가 아예 없는 경우에는 중개톡 운영진과의 별도 협의를 거쳐 진행합니다.<br>입점 문의는 아래 1:1 카톡으로 편하게 연락해 주세요.';
   $('.tblwrap').style.display = list.length ? '' : 'none';
 
   $('#tbody').innerHTML = list.map(d => `
